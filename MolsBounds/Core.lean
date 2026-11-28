@@ -6,24 +6,26 @@ public import MolsBounds.Defs
 # A kernel-checkable certificate for sets of MOLS
 
 A Latin square of order `n` is encoded as a list `S` of `n` natural numbers, one per row: the entry
-in row `i` and column `j` is the `9`-bit field at position `j` of `S[i]`, reduced modulo `n`
-(`ent`).
+in row `i` and column `j` is the `9`-bit field at position `j` of `S[i]` (`fld`), reduced modulo
+`n` (`ent`). A square that passes the check has every field below `n` already.
 
-The checker reads each packed row field by field and only ever builds numbers of at most `n`
-fields, so it does about `n²` small steps per square or pair of squares. The loops that run once
-per entry (`rowMask`, `colStep`, `consR`, `place`) are written with `Nat.rec` and `List.rec`, which
-the kernel evaluates much faster than compiled structural recursion; each is proved equal to a
-plain list version (`fields`, `maskFrom`, `setBits`, `consRow`) that the proofs work with.
+The checker does a fixed, small number of arithmetic steps per entry, on numbers of at most `n`
+fields:
 
-* **Rows.** Each row's `n` entries set every bit below `n` (`covers`); by the pigeonhole principle
-  they are distinct (`nodup_of_covers`).
-* **Columns.** One `n`-bit mask per column collects that column's entries, row by row
-  (`colMasks`); every mask must end up full.
-* **Orthogonality of `A` and `B`.** For each row `i` the checker builds a row `Rᵢ` and checks that
-  `Rᵢ` has `Bᵢⱼ` at position `Aᵢⱼ` for every `j` (`consAll`), and that the rows `Rᵢ` have
-  distinct entries in every column (`colsOK`). If `Aᵢⱼ = Aᵢ'ⱼ' = x` and `Bᵢⱼ = Bᵢ'ⱼ'`, then `Rᵢ`
+* **Rows.** Each row's `n` fields set every bit below `n` (`rowMask`, `covers`); by the pigeonhole
+  principle they are distinct and below `n` (`nodup_of_covers`, `lt_of_covers`).
+* **Columns.** One `n`-bit mask per column collects that column's fields, row by row (`colStep`);
+  every mask must end up full.
+* **Orthogonality of `A` and `B`.** For each row `i`, `place` builds the row `Rᵢ` that has `Bᵢⱼ` at
+  position `Aᵢⱼ` (`fld_place`, which needs the fields of row `i` of `A` to be distinct). The rows
+  `Rᵢ` must have distinct fields in every column. If `Aᵢⱼ = Aᵢ'ⱼ' = x` and `Bᵢⱼ = Bᵢ'ⱼ'`, then `Rᵢ`
   and `Rᵢ'` agree at position `x`, so `i = i'`, and then `j = j'` because row `i` of `A` is Latin.
-  How `Rᵢ` is built (`place`) plays no part in the proof.
+
+The loops that run once per entry (`rowMask`, `colStep`, `place`) are written with `Nat.rec`,
+`List.rec` and the functions `Nat.shiftRight`, `Nat.mod`, `Nat.lor`, … applied directly. The
+kernel evaluates these several times faster than compiled recursion and notation that goes through
+type-class instances. Each loop is proved equal to a plain list version (`fields`, `maskFrom`,
+`setBits`, `placeL`) that the proofs work with.
 
 `le_maxMOLS` turns a successful check of a list of squares into a lower bound on `maxMOLS n`.
 Nothing about the encoding is trusted: the theorem holds for every list of rows that passes.
@@ -35,33 +37,38 @@ namespace MolsBounds
 
 open Finset Erdos724
 
-/-- Field `x` (9 bits wide) of the packed row `r`, reduced modulo `n`. Every order considered here
-is below `2^9 = 512`. -/
-def fld (n r x : ℕ) : ℕ := (r >>> (9 * x)) % 512 % n
+/-- Field `x` (9 bits wide) of the packed row `r`. Every order considered here is below
+`2^9 = 512`. -/
+def fld (r x : ℕ) : ℕ := (r >>> (9 * x)) % 512
 
 /-- The entry in row `i`, column `j` of the square encoded by `S`. -/
-def ent (n : ℕ) (S : List ℕ) (i j : ℕ) : ℕ := fld n (S.getD i 0) j
+def ent (n : ℕ) (S : List ℕ) (i j : ℕ) : ℕ := fld (S.getD i 0) j % n
 
-/-- The first `k` fields of the packed row `r`, reduced modulo `n`, read by repeated shifts. -/
-def fields (n : ℕ) : ℕ → ℕ → List ℕ
+/-- The first `k` fields of the packed row `r`, read by repeated shifts. -/
+def fields : ℕ → ℕ → List ℕ
   | 0, _ => []
-  | k + 1, r => r % 512 % n :: fields n k (r >>> 9)
+  | k + 1, r => r % 512 :: fields k (r >>> 9)
 
-theorem length_fields (n k r : ℕ) : (fields n k r).length = k := by
+theorem length_fields (k r : ℕ) : (fields k r).length = k := by
   induction k generalizing r with
   | zero => rfl
   | succ k ih => simp [fields, ih]
 
-theorem getD_fields (n : ℕ) : ∀ (k r x : ℕ), x < k → (fields n k r).getD x 0 = fld n r x
+theorem getD_fields : ∀ (k r x : ℕ), x < k → (fields k r).getD x 0 = fld r x
   | 0, _, _, h => absurd h (Nat.not_lt_zero _)
   | k + 1, r, 0, _ => by simp [fields, fld]
   | k + 1, r, x + 1, h => by
     simp only [fields, List.getD_cons_succ]
-    rw [getD_fields n k (r >>> 9) x (by omega), fld, fld, ← Nat.shiftRight_add]
-    congr 3
-    ring
+    rw [getD_fields k (r >>> 9) x (by omega), fld, fld, ← Nat.shiftRight_add,
+      show 9 * (x + 1) = 9 + 9 * x by ring]
 
-theorem fld_lt {n : ℕ} (hn : 0 < n) (r x : ℕ) : fld n r x < n := Nat.mod_lt _ hn
+theorem lt_of_mem_fields : ∀ (k r : ℕ) {y : ℕ}, y ∈ fields k r → y < 512
+  | 0, _, _, h => by simp [fields] at h
+  | k + 1, r, y, h => by
+    simp only [fields, List.mem_cons] at h
+    rcases h with rfl | h
+    · exact Nat.mod_lt _ (by norm_num)
+    · exact lt_of_mem_fields k _ h
 
 theorem getD_mem_of_lt {α : Type*} {l : List α} {d : α} {i : ℕ} (h : i < l.length) :
     l.getD i d ∈ l := by
@@ -71,6 +78,10 @@ theorem getD_mem_of_lt {α : Type*} {l : List α} {d : α} {i : ℕ} (h : i < l.
 theorem getD_map_of_lt {α β : Type*} (f : α → β) {l : List α} {d : α} {e : β} {i : ℕ}
     (h : i < l.length) : (l.map f).getD i e = f (l.getD i d) := by
   rw [List.getD_eq_getElem _ _ (by simpa using h), List.getD_eq_getElem _ _ h, List.getElem_map]
+
+theorem fld_mem_fields {k r x : ℕ} (hx : x < k) : fld r x ∈ fields k r := by
+  rw [← getD_fields k r x hx]
+  exact getD_mem_of_lt (by rw [length_fields]; exact hx)
 
 /-! ### Bit masks and the pigeonhole principle -/
 
@@ -88,7 +99,7 @@ theorem testBit_maskFrom (m₀ : ℕ) (l : List ℕ) (k : ℕ) :
     · subst h; simp
     · simp [h, Ne.symm h]
 
-/-- `l` has length `N` and sets every bit below `N`. -/
+/-- `l` has length `N` and its mask is exactly the `N` lowest bits. -/
 def covers (N : ℕ) (l : List ℕ) : Bool := l.length == N && maskFrom 0 l == 2 ^ N - 1
 
 theorem mem_of_covers {N : ℕ} {l : List ℕ} (h : covers N l = true) {k : ℕ} (hk : k < N) :
@@ -97,6 +108,13 @@ theorem mem_of_covers {N : ℕ} {l : List ℕ} (h : covers N l = true) {k : ℕ}
   have := testBit_maskFrom 0 l k
   rw [h.2, Nat.testBit_two_pow_sub_one] at this
   simpa [hk] using this.symm
+
+theorem lt_of_covers {N : ℕ} {l : List ℕ} (h : covers N l = true) {v : ℕ} (hv : v ∈ l) :
+    v < N := by
+  simp only [covers, Bool.and_eq_true, beq_iff_eq] at h
+  have := testBit_maskFrom 0 l v
+  rw [h.2, Nat.testBit_two_pow_sub_one] at this
+  simpa [hv] using this
 
 /-- **Pigeonhole.** A list of `N` numbers that sets every bit below `N` has no repeats. -/
 theorem nodup_of_covers {N : ℕ} {l : List ℕ} (h : covers N l = true) : l.Nodup := by
@@ -124,31 +142,36 @@ theorem getD_inj_of_covers {N : ℕ} {l : List ℕ} (h : covers N l = true) {i i
 
 /-! ### Rows -/
 
-/-- `maskFrom m (fields n k r)`, computed without building the list. The kernel evaluates `Nat.rec`
-directly, much faster than the compiled recursion of `fields` and `List.foldl`. -/
-def rowMask (n : ℕ) : ℕ → ℕ → ℕ → ℕ :=
+/-- `maskFrom m (fields k r)`, computed without building the list. -/
+def rowMask : ℕ → ℕ → ℕ → ℕ :=
   fun k => Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ m => m)
-    (fun _ ih r m => ih (r >>> 9) (m ||| 1 <<< (r % 512 % n))) k
+    (fun _ ih r m => ih (Nat.shiftRight r 9) (Nat.lor m (Nat.shiftLeft 1 (Nat.mod r 512)))) k
 
-theorem rowMask_eq (n : ℕ) : ∀ k r m, rowMask n k r m = maskFrom m (fields n k r)
+theorem rowMask_eq : ∀ k r m, rowMask k r m = maskFrom m (fields k r)
   | 0, _, _ => rfl
   | k + 1, r, m => by
-    rw [show rowMask n (k + 1) r m = rowMask n k (r >>> 9) (m ||| 1 <<< (r % 512 % n)) from rfl,
-      rowMask_eq n k]
+    rw [show rowMask (k + 1) r m = rowMask k (r >>> 9) (m ||| 1 <<< (r % 512)) from rfl,
+      rowMask_eq k]
     rfl
 
-/-- Every row of `S` is Latin: its `n` fields set every bit below `n`. -/
-def rowsOK (n : ℕ) (S : List ℕ) : Bool := S.all fun r => rowMask n n r 0 == 2 ^ n - 1
+/-- Every row of `S` is Latin: its `n` fields set exactly the `n` lowest bits. -/
+def rowsOK (n : ℕ) (S : List ℕ) : Bool := S.all fun r => rowMask n r 0 == 2 ^ n - 1
+
+theorem covers_of_rowsOK {n : ℕ} {S : List ℕ} (h : rowsOK n S = true) {i : ℕ}
+    (hi : i < S.length) : covers n (fields n (S.getD i 0)) = true := by
+  simp only [rowsOK, List.all_eq_true] at h
+  have := h _ (getD_mem_of_lt (d := 0) hi)
+  rw [rowMask_eq] at this
+  simpa [covers, length_fields] using this
+
+theorem fld_lt_of_rowsOK {n : ℕ} {S : List ℕ} (h : rowsOK n S = true) {i j : ℕ}
+    (hi : i < S.length) (hj : j < n) : fld (S.getD i 0) j < n :=
+  lt_of_covers (covers_of_rowsOK h hi) (fld_mem_fields hj)
 
 theorem row_inj {n : ℕ} {S : List ℕ} (h : rowsOK n S = true) {i j j' : ℕ} (hi : i < S.length)
-    (hj : j < n) (hj' : j' < n) (he : ent n S i j = ent n S i j') : j = j' := by
-  simp only [rowsOK, List.all_eq_true] at h
-  have hc : covers n (fields n n (S.getD i 0)) = true := by
-    have := h _ (getD_mem_of_lt (d := 0) hi)
-    rw [rowMask_eq] at this
-    simpa [covers, length_fields] using this
-  refine getD_inj_of_covers hc hj hj' ?_
-  rw [getD_fields n n _ j hj, getD_fields n n _ j' hj']
+    (hj : j < n) (hj' : j' < n) (he : fld (S.getD i 0) j = fld (S.getD i 0) j') : j = j' := by
+  refine getD_inj_of_covers (covers_of_rowsOK h hi) hj hj' ?_
+  rw [getD_fields n _ j hj, getD_fields n _ j' hj']
   exact he
 
 /-! ### Columns -/
@@ -209,12 +232,11 @@ theorem col_inj {n : ℕ} {rs : List (List ℕ)} (h : colsOK n rs = true)
   exact he
 
 /-- The rows of the square encoded by `S`, unpacked. -/
-def rows (n : ℕ) (S : List ℕ) : List (List ℕ) := S.map (fields n n)
+def rows (n : ℕ) (S : List ℕ) : List (List ℕ) := S.map (fields n)
 
 theorem getD_rows {n : ℕ} {S : List ℕ} {i j : ℕ} (hi : i < S.length) (hj : j < n) :
-    ((rows n S).getD i []).getD j 0 = ent n S i j := by
-  rw [rows, getD_map_of_lt _ (d := 0) hi, getD_fields n n _ j hj]
-  rfl
+    ((rows n S).getD i []).getD j 0 = fld (S.getD i 0) j := by
+  rw [rows, getD_map_of_lt _ (d := 0) hi, getD_fields n _ j hj]
 
 theorem length_rows {n : ℕ} {S : List ℕ} : ∀ r ∈ rows n S, r.length = n := by
   intro r hr
@@ -222,47 +244,51 @@ theorem length_rows {n : ℕ} {S : List ℕ} : ∀ r ∈ rows n S, r.length = n 
   obtain ⟨_, _, rfl⟩ := hr
   exact length_fields ..
 
-/-- If the columns of the unpacked rows check out, entries in a column are distinct. -/
-theorem ent_col_inj {n : ℕ} {S : List ℕ} (h : colsOK n (rows n S) = true) {i i' j : ℕ}
-    (hi : i < n) (hi' : i' < n) (hj : j < n) (he : ent n S i j = ent n S i' j) : i = i' := by
-  have hlen : S.length = n := by
-    simp only [colsOK, Bool.and_eq_true, beq_iff_eq] at h
-    simpa [rows] using h.1
-  refine col_inj h length_rows hi hi' hj ?_
-  rw [getD_rows (by omega) hj, getD_rows (by omega) hj]
-  exact he
-
-/-- `setBits ms (fields n ms.length r)`, computed without building the list. -/
-def colStep (n : ℕ) (ms : List ℕ) (r : ℕ) : List ℕ :=
+/-- `setBits ms (fields ms.length r)`, computed without building the list of fields. -/
+def colStep (ms : List ℕ) (r : ℕ) : List ℕ :=
   List.rec (motive := fun _ => ℕ → List ℕ) (fun _ => [])
-    (fun m _ ih r => (m ||| 1 <<< (r % 512 % n)) :: ih (r >>> 9)) ms r
+    (fun m _ ih r =>
+      List.cons (Nat.lor m (Nat.shiftLeft 1 (Nat.mod r 512))) (ih (Nat.shiftRight r 9))) ms r
 
-theorem colStep_eq (n : ℕ) : ∀ (ms : List ℕ) (r : ℕ),
-    colStep n ms r = setBits ms (fields n ms.length r)
+theorem colStep_eq : ∀ (ms : List ℕ) (r : ℕ), colStep ms r = setBits ms (fields ms.length r)
   | [], _ => rfl
   | m :: ms, r => by
-    rw [show colStep n (m :: ms) r = (m ||| 1 <<< (r % 512 % n)) :: colStep n ms (r >>> 9) from rfl,
-      colStep_eq n ms]
+    rw [show colStep (m :: ms) r = (m ||| 1 <<< (r % 512)) :: colStep ms (r >>> 9) from rfl,
+      colStep_eq ms]
     rfl
 
 theorem foldl_colStep (n : ℕ) : ∀ (S ms : List ℕ), ms.length = n →
-    S.foldl (colStep n) ms = colMasks ms (rows n S)
+    S.foldl colStep ms = colMasks ms (rows n S)
   | [], _, _ => rfl
   | r :: S, ms, h => by
     rw [List.foldl_cons, colStep_eq, h]
-    have hl : (setBits ms (fields n n r)).length = n := by
+    have hl : (setBits ms (fields n r)).length = n := by
       rw [length_setBits (by rw [length_fields, h]), h]
     rw [foldl_colStep n S _ hl]
     rfl
 
 /-- `colsOK n (rows n S)` on the packed rows. -/
 def colsP (n : ℕ) (S : List ℕ) : Bool :=
-  S.length == n && (S.foldl (colStep n) (List.replicate n 0)).all (· == 2 ^ n - 1)
+  S.length == n && (S.foldl colStep (List.replicate n 0)).all (· == 2 ^ n - 1)
 
 theorem colsP_eq (n : ℕ) (S : List ℕ) : colsP n S = colsOK n (rows n S) := by
   unfold colsP colsOK
   rw [foldl_colStep n S _ (by simp)]
   simp [rows]
+
+theorem length_of_colsP {n : ℕ} {S : List ℕ} (h : colsP n S = true) : S.length = n := by
+  simp only [colsP, Bool.and_eq_true, beq_iff_eq] at h
+  exact h.1
+
+/-- If the columns check out, the fields in a column are distinct. -/
+theorem fld_col_inj {n : ℕ} {S : List ℕ} (h : colsP n S = true) {i i' j : ℕ}
+    (hi : i < n) (hi' : i' < n) (hj : j < n) (he : fld (S.getD i 0) j = fld (S.getD i' 0) j) :
+    i = i' := by
+  have hlen := length_of_colsP h
+  rw [colsP_eq] at h
+  refine col_inj h length_rows hi hi' hj ?_
+  rw [getD_rows (by omega) hj, getD_rows (by omega) hj]
+  exact he
 
 /-! ### Latin squares -/
 
@@ -270,83 +296,137 @@ theorem colsP_eq (n : ℕ) (S : List ℕ) : colsP n S = colsOK n (rows n S) := b
 def latinOK (n : ℕ) (S : List ℕ) : Bool := rowsOK n S && colsP n S
 
 theorem length_of_latinOK {n : ℕ} {S : List ℕ} (h : latinOK n S = true) : S.length = n := by
-  simp only [latinOK, colsP, Bool.and_eq_true, beq_iff_eq] at h
-  exact h.2.1
+  simp only [latinOK, Bool.and_eq_true] at h
+  exact length_of_colsP h.2
+
+/-- In a square that passes the check, every field is already below `n`. -/
+theorem ent_eq_fld {n : ℕ} {S : List ℕ} (h : latinOK n S = true) {i j : ℕ} (hi : i < n)
+    (hj : j < n) : ent n S i j = fld (S.getD i 0) j := by
+  have hlen := length_of_latinOK h
+  simp only [latinOK, Bool.and_eq_true] at h
+  exact Nat.mod_eq_of_lt (fld_lt_of_rowsOK h.1 (by omega) hj)
 
 /-- The Latin square encoded by `S`, given a successful check. -/
 def toSquare (n : ℕ) (S : List ℕ) (h : latinOK n S = true) : LatinSquare n where
-  mat i j := ⟨ent n S i j, fld_lt i.pos _ _⟩
+  mat i j := ⟨ent n S i j, Nat.mod_lt _ i.pos⟩
   row_injective i j₁ j₂ he := by
-    have hS : latinOK n S = true := h
+    have he' : ent n S i j₁ = ent n S i j₂ := congrArg Fin.val he
+    rw [ent_eq_fld h i.2 j₁.2, ent_eq_fld h i.2 j₂.2] at he'
+    have hlen := length_of_latinOK h
     simp only [latinOK, Bool.and_eq_true] at h
-    exact Fin.ext (row_inj h.1 (by rw [length_of_latinOK hS]; exact i.2) j₁.2 j₂.2
-      (congrArg Fin.val he))
+    exact Fin.ext (row_inj h.1 (by rw [hlen]; exact i.2) j₁.2 j₂.2 he')
   col_injective j i₁ i₂ he := by
+    have he' : ent n S i₁ j = ent n S i₂ j := congrArg Fin.val he
+    rw [ent_eq_fld h i₁.2 j.2, ent_eq_fld h i₂.2 j.2] at he'
     simp only [latinOK, Bool.and_eq_true] at h
-    exact Fin.ext (ent_col_inj (by rw [← colsP_eq]; exact h.2) i₁.2 i₂.2 j.2 (congrArg Fin.val he))
+    exact Fin.ext (fld_col_inj h.2 i₁.2 i₂.2 j.2 he')
+
+/-! ### Placing one row's fields at the positions given by another -/
+
+theorem testBit_fld (r x t : ℕ) :
+    (fld r x).testBit t = (decide (t < 9) && r.testBit (9 * x + t)) := by
+  rw [fld, show (512 : ℕ) = 2 ^ 9 from rfl, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+
+theorem testBit_eq_false_of_lt {y t : ℕ} (hy : y < 512) (ht : 9 ≤ t) : y.testBit t = false := by
+  have h512 : (512 : ℕ) ≤ 2 ^ t :=
+    calc (512 : ℕ) = 2 ^ 9 := rfl
+      _ ≤ 2 ^ t := Nat.pow_le_pow_right (by norm_num) ht
+  exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hy h512)
+
+/-- Writing `y` at position `x` ORs it into field `x`. -/
+theorem fld_or_shift_self {acc y x : ℕ} (hy : y < 512) :
+    fld (acc ||| y <<< (9 * x)) x = fld acc x ||| y := by
+  apply Nat.eq_of_testBit_eq
+  intro t
+  rw [testBit_fld, Nat.testBit_or, Nat.testBit_or, testBit_fld, Nat.testBit_shiftLeft]
+  by_cases ht : t < 9
+  · simp [ht]
+  · have := testBit_eq_false_of_lt hy (by omega : 9 ≤ t)
+    simp [ht, this]
+
+/-- Writing `y` at position `x` leaves every other field alone. -/
+theorem fld_or_shift_ne {acc y x x' : ℕ} (hy : y < 512) (hx : x' ≠ x) :
+    fld (acc ||| y <<< (9 * x)) x' = fld acc x' := by
+  apply Nat.eq_of_testBit_eq
+  intro t
+  rw [testBit_fld, testBit_fld, Nat.testBit_or, Nat.testBit_shiftLeft]
+  by_cases ht : t < 9
+  · have hz : (decide (9 * x' + t ≥ 9 * x) && y.testBit (9 * x' + t - 9 * x)) = false := by
+      by_cases hle : 9 * x ≤ 9 * x' + t
+      · have := testBit_eq_false_of_lt hy (by omega : 9 ≤ 9 * x' + t - 9 * x)
+        simp [this]
+      · simp [hle]
+    simp [ht, hz]
+  · simp [ht]
+
+/-- Write `b[j]` at position `a[j]`, for every `j`, on top of `acc`. -/
+def placeL (acc : ℕ) : List ℕ → List ℕ → ℕ
+  | [], _ => acc
+  | _ :: _, [] => acc
+  | x :: a, y :: b => placeL (acc ||| y <<< (9 * x)) a b
+
+theorem fld_placeL_of_not_mem : ∀ (a b : List ℕ) (acc p : ℕ), (∀ y ∈ b, y < 512) → p ∉ a →
+    fld (placeL acc a b) p = fld acc p
+  | [], _, _, _, _, _ => rfl
+  | _ :: _, [], _, _, _, _ => rfl
+  | x :: a, y :: b, acc, p, hb, hp => by
+    rw [placeL, fld_placeL_of_not_mem a b _ p (fun y' hy' => hb y' (List.mem_cons_of_mem _ hy'))
+      (fun h => hp (List.mem_cons_of_mem _ h)),
+      fld_or_shift_ne (hb y (List.mem_cons_self ..)) (fun h => hp (by rw [h]; exact List.mem_cons_self ..))]
+
+/-- If the positions `a` are distinct and start out empty, position `a[j]` ends up holding
+`b[j]`. -/
+theorem fld_placeL : ∀ (a b : List ℕ) (acc : ℕ), a.Nodup → (∀ y ∈ b, y < 512) →
+    ∀ j, j < a.length → j < b.length → fld acc (a.getD j 0) = 0 →
+    fld (placeL acc a b) (a.getD j 0) = b.getD j 0
+  | [], _, _, _, _, _, h, _, _ => absurd h (Nat.not_lt_zero _)
+  | _ :: _, [], _, _, _, _, _, h, _ => absurd h (Nat.not_lt_zero _)
+  | x :: a, y :: b, acc, hnd, hb, j, hja, hjb, h0 => by
+    have hy : y < 512 := hb y (List.mem_cons_self ..)
+    have hb' : ∀ y' ∈ b, y' < 512 := fun y' hy' => hb y' (List.mem_cons_of_mem _ hy')
+    rw [List.nodup_cons] at hnd
+    rw [placeL]
+    cases j with
+    | zero =>
+      simp only [List.getD_cons_zero] at h0 ⊢
+      rw [fld_placeL_of_not_mem a b _ x hb' hnd.1, fld_or_shift_self hy, h0, Nat.zero_or]
+    | succ j =>
+      simp only [List.getD_cons_succ] at h0 ⊢
+      have hja' : j < a.length := by simpa using hja
+      have hne : a.getD j 0 ≠ x := fun h => hnd.1 (h ▸ getD_mem_of_lt hja')
+      exact fld_placeL a b _ hnd.2 hb' j hja' (by simpa using hjb)
+        (by rw [fld_or_shift_ne hy hne]; exact h0)
+
+/-- `placeL acc (fields k a) (fields k b)`, computed without building the lists. -/
+def place : ℕ → ℕ → ℕ → ℕ → ℕ :=
+  fun k => Nat.rec (motive := fun _ => ℕ → ℕ → ℕ → ℕ) (fun _ _ acc => acc)
+    (fun _ ih a b acc => ih (Nat.shiftRight a 9) (Nat.shiftRight b 9)
+      (Nat.lor acc (Nat.shiftLeft (Nat.mod b 512) (Nat.mul 9 (Nat.mod a 512))))) k
+
+theorem place_eq : ∀ k a b acc, place k a b acc = placeL acc (fields k a) (fields k b)
+  | 0, _, _, _ => rfl
+  | k + 1, a, b, acc => by
+    rw [show place (k + 1) a b acc =
+      place k (a >>> 9) (b >>> 9) (acc ||| (b % 512) <<< (9 * (a % 512))) from rfl, place_eq k]
+    rfl
+
+/-- If the first `n` fields of `a` are distinct, `place n a b 0` has field `j` of `b` at the
+position given by field `j` of `a`. -/
+theorem fld_place {n a b j : ℕ} (ha : (fields n a).Nodup) (hj : j < n) :
+    fld (place n a b 0) (fld a j) = fld b j := by
+  have := fld_placeL (fields n a) (fields n b) 0 ha (fun y hy => lt_of_mem_fields n b hy) j
+    (by rw [length_fields]; exact hj) (by rw [length_fields]; exact hj) (by simp [fld])
+  rw [getD_fields n a j hj, getD_fields n b j hj] at this
+  rw [place_eq]
+  exact this
 
 /-! ### Orthogonality -/
 
-/-- Field `x` of `r` holds `b[j]` wherever `a[j] = x`. -/
-def consRow (n r : ℕ) : List ℕ → List ℕ → Bool
-  | x :: a, y :: b => fld n r x == y && consRow n r a b
-  | _, _ => true
+/-- The rows `Rᵢ`: row `i` has `B[i][j]` at position `A[i][j]`. -/
+def rrows (n : ℕ) (A B : List ℕ) : List ℕ := List.zipWith (fun a b => place n a b 0) A B
 
-theorem consRow_spec {n r : ℕ} : ∀ {a b : List ℕ}, consRow n r a b = true → ∀ {j : ℕ},
-    j < a.length → j < b.length → fld n r (a.getD j 0) = b.getD j 0
-  | [], _, _, _, h, _ => absurd h (Nat.not_lt_zero _)
-  | _ :: _, [], _, _, _, h => absurd h (Nat.not_lt_zero _)
-  | x :: a, y :: b, h, j, ha, hb => by
-    simp only [consRow, Bool.and_eq_true, beq_iff_eq] at h
-    cases j with
-    | zero => simpa using h.1
-    | succ j =>
-      simp only [List.getD_cons_succ]
-      exact consRow_spec h.2 (by simpa using ha) (by simpa using hb)
-
-/-- `consRow n R (fields n k a) (fields n k b)`, computed without building the lists. -/
-def consR (n R : ℕ) : ℕ → ℕ → ℕ → Bool :=
-  fun k => Nat.rec (motive := fun _ => ℕ → ℕ → Bool) (fun _ _ => true)
-    (fun _ ih a b =>
-      ((R >>> (9 * (a % 512 % n))) % 512 % n == b % 512 % n) && ih (a >>> 9) (b >>> 9)) k
-
-theorem consR_eq (n R : ℕ) : ∀ k a b, consR n R k a b = consRow n R (fields n k a) (fields n k b)
-  | 0, _, _ => rfl
-  | k + 1, a, b => by
-    rw [show consR n R (k + 1) a b = (((R >>> (9 * (a % 512 % n))) % 512 % n == b % 512 % n) &&
-      consR n R k (a >>> 9) (b >>> 9)) from rfl, consR_eq n R k]
-    rfl
-
-/-- Row `i` of `R` is consistent with rows `i` of `A` and `B`, for every `i`. -/
-def consAll (n : ℕ) : List ℕ → List ℕ → List ℕ → Bool
-  | r :: R, a :: A, b :: B => consR n r n a b && consAll n R A B
-  | _, _, _ => true
-
-theorem consAll_spec {n : ℕ} : ∀ {R A B : List ℕ}, consAll n R A B = true → ∀ {i : ℕ},
-    i < R.length → i < A.length → i < B.length →
-    consRow n (R.getD i 0) (fields n n (A.getD i 0)) (fields n n (B.getD i 0)) = true
-  | [], _, _, _, _, h, _, _ => absurd h (Nat.not_lt_zero _)
-  | _ :: _, [], _, _, _, _, h, _ => absurd h (Nat.not_lt_zero _)
-  | _ :: _, _ :: _, [], _, _, _, _, h => absurd h (Nat.not_lt_zero _)
-  | r :: R, a :: A, b :: B, h, i, hR, hA, hB => by
-    simp only [consAll, Bool.and_eq_true] at h
-    cases i with
-    | zero => simpa [consR_eq] using h.1
-    | succ i =>
-      simp only [List.getD_cons_succ]
-      exact consAll_spec h.2 (by simpa using hR) (by simpa using hA) (by simpa using hB)
-
-/-- Put field `j` of `b` at position (field `j` of `a`), for the first `k` fields. The result is
-only a guess for `Rᵢ`: `orthOK` checks it with `consAll`. -/
-def place (n : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ :=
-  fun k => Nat.rec (motive := fun _ => ℕ → ℕ → ℕ → ℕ) (fun _ _ acc => acc)
-    (fun _ ih a b acc => ih (a >>> 9) (b >>> 9) (acc ||| (b % 512 % n) <<< (9 * (a % 512 % n)))) k
-
-/-- The rows `Rᵢ` built from `A` and `B`. -/
-def rrows (n : ℕ) (A B : List ℕ) : List ℕ := List.zipWith (fun a b => place n n a b 0) A B
-
-/-- The squares encoded by `A` and `B` are orthogonal (given that `A` is Latin). -/
-def orthOK (n : ℕ) (A B : List ℕ) : Bool := colsP n (rrows n A B) && consAll n (rrows n A B) A B
+/-- The squares encoded by `A` and `B` are orthogonal (given that both are Latin). -/
+def orthOK (n : ℕ) (A B : List ℕ) : Bool := colsP n (rrows n A B)
 
 theorem isOrthogonal_toSquare {n : ℕ} {A B : List ℕ} (hA : latinOK n A = true)
     (hB : latinOK n B = true) (h : orthOK n A B = true) :
@@ -355,29 +435,30 @@ theorem isOrthogonal_toSquare {n : ℕ} {A B : List ℕ} (hA : latinOK n A = tru
   simp only [toSquare, Prod.mk.injEq] at he
   have heA : ent n A i j = ent n A i' j' := congrArg Fin.val he.1
   have heB : ent n B i j = ent n B i' j' := congrArg Fin.val he.2
-  have hn : 0 < n := i.pos
+  rw [ent_eq_fld hA i.2 j.2, ent_eq_fld hA i'.2 j'.2] at heA
+  rw [ent_eq_fld hB i.2 j.2, ent_eq_fld hB i'.2 j'.2] at heB
   have hlA := length_of_latinOK hA
   have hlB := length_of_latinOK hB
-  simp only [orthOK, Bool.and_eq_true] at h
-  obtain ⟨hcol, hcons⟩ := h
-  rw [colsP_eq] at hcol
-  have hlR : (rrows n A B).length = n := by simp [rrows, List.length_zipWith, hlA, hlB]
-  -- position `x` of `R` holds `B[i][j]` and `B[i'][j']`
-  have key : ∀ {i j : ℕ}, i < n → j < n →
-      ent n (rrows n A B) i (ent n A i j) = ent n B i j := by
-    intro i j hi hj
-    have hc := consAll_spec hcons (by rw [hlR]; exact hi) (by rw [hlA]; exact hi)
-      (by rw [hlB]; exact hi)
-    have := consRow_spec hc (by rw [length_fields]; exact hj) (by rw [length_fields]; exact hj)
-    rw [getD_fields n n _ j hj, getD_fields n n _ j hj] at this
-    exact this
-  have hx : ent n A i j < n := fld_lt hn _ _
-  have hR : ent n (rrows n A B) i (ent n A i j) = ent n (rrows n A B) i' (ent n A i j) := by
-    rw [key i.2 j.2, heA, key i'.2 j'.2, heB]
-  have hii : (i : ℕ) = i' := ent_col_inj hcol i.2 i'.2 hx hR
-  have hjj : (j : ℕ) = j' := by
+  have hrA : rowsOK n A = true := by
     simp only [latinOK, Bool.and_eq_true] at hA
-    refine row_inj hA.1 (by rw [hlA]; exact i.2) j.2 j'.2 ?_
+    exact hA.1
+  have key : ∀ {i j : ℕ}, i < n → j < n →
+      fld ((rrows n A B).getD i 0) (fld (A.getD i 0) j) = fld (B.getD i 0) j := by
+    intro i j hi hj
+    have hR : (rrows n A B).getD i 0 = place n (A.getD i 0) (B.getD i 0) 0 := by
+      rw [List.getD_eq_getElem _ _ (by simp [rrows, List.length_zipWith, hlA, hlB, hi]),
+        List.getD_eq_getElem _ _ (by rw [hlA]; exact hi),
+        List.getD_eq_getElem _ _ (by rw [hlB]; exact hi)]
+      simp [rrows]
+    rw [hR]
+    exact fld_place (nodup_of_covers (covers_of_rowsOK hrA (by rw [hlA]; exact hi))) hj
+  have hx : fld (A.getD i 0) j < n := fld_lt_of_rowsOK hrA (by rw [hlA]; exact i.2) j.2
+  have hR : fld ((rrows n A B).getD i 0) (fld (A.getD i 0) j) =
+      fld ((rrows n A B).getD i' 0) (fld (A.getD i 0) j) := by
+    rw [key i.2 j.2, heA, key i'.2 j'.2, heB]
+  have hii : (i : ℕ) = i' := fld_col_inj h i.2 i'.2 hx hR
+  have hjj : (j : ℕ) = j' := by
+    refine row_inj hrA (by rw [hlA]; exact i.2) j.2 j'.2 ?_
     rw [heA, hii]
   exact Prod.ext (Fin.ext hii) (Fin.ext hjj)
 
