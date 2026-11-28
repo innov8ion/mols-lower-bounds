@@ -68,7 +68,7 @@ lake build                       # all 33 orders
 ./scripts/verify-comparator.sh   # Linux with bubblewrap: check Solution against Challenge
 ```
 
-On an Apple M4 the 33 orders take about 51 minutes in total: under 2 minutes for the 14 orders below 100, and 49 minutes for the other 19. The largest, order 494, takes about 6 minutes and 4.6 GB of memory. Each data module imports the one for the previous order, so Lake builds them one at a time; built in parallel, the largest orders need more memory than a 16 GB machine has.
+On an Apple M4 a full build of the 33 data modules takes about 57 minutes. Built separately, the 14 orders below 100 take under 2 minutes and the other 19 take 49 minutes. The largest, order 494, takes about 6 minutes and 4.6 GB of memory. Each data module imports the one for the previous order, so Lake builds them one at a time; built in parallel, the largest orders need more memory than a 16 GB machine has.
 
 To regenerate the data modules: `python3 gen/emit.py data/rosin2026 MolsBounds/Data $(ls data/rosin2026 | grep '^mols_')`.
 
