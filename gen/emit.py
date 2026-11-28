@@ -3,13 +3,14 @@
 
 usage: emit.py data_dir out_dir file [file ...]
 
-Each input file `mols_NNN_MM.txt` (Rosin, Constructive-Codes/MOLS) has a first line `n m`,
-comment lines starting with `#`, and then m Latin squares of n rows of n symbols. Each square is
-packed as a list of n row numbers, entry (i, j) in the 9-bit field at position j of row i, matching
-`MolsBounds.fld`. Nothing here is trusted: the Lean kernel re-checks every square and pair.
+Each input file `mols_NNN_MM.txt` or `mols_NNN_MM.txt.gz` (Rosin, Constructive-Codes/MOLS) has a
+first line `n m`, comment lines starting with `#`, and then m Latin squares of n rows of n symbols.
+Each square is packed as a list of n row numbers, entry (i, j) in the 9-bit field at position j of
+row i, matching `MolsBounds.fld`. Nothing here is trusted: the Lean kernel re-checks every square
+and pair.
 """
+import gzip
 import os
-import re
 import sys
 
 FW = 9
@@ -17,7 +18,9 @@ data_dir, out_dir, files = sys.argv[1], sys.argv[2], sys.argv[3:]
 os.makedirs(out_dir, exist_ok=True)
 emitted = []
 for name in files:
-    lines = [l.split() for l in open(os.path.join(data_dir, name)) if l.strip() and not l.startswith('#')]
+    path = os.path.join(data_dir, name)
+    with (gzip.open(path, "rt") if name.endswith(".gz") else open(path)) as src:
+        lines = [l.split() for l in src if l.strip() and not l.startswith('#')]
     n, m = map(int, lines[0])
     rows = lines[1:]
     assert len(rows) == n * m, (name, len(rows), n * m)
