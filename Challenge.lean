@@ -18,7 +18,7 @@ module
 public import Mathlib
 
 /-!
-# Challenge: Rosin's lower bounds on N(n) for n < 100
+# Challenge: Rosin's lower bounds on N(n) at 33 orders
 
 The definitions `LatinSquare` (with its `Fintype` instance), `Erdos724.IsOrthogonal` and
 `Erdos724.maxMOLS` are copied verbatim from google-deepmind/formal-conjectures at commit
@@ -31,7 +31,8 @@ The definitions `LatinSquare` (with its `Fintype` instance), `Erdos724.IsOrthogo
 
 C. D. Rosin, *Improved Lower Bounds for Mutually Orthogonal Latin Squares (MOLS) at 33 Orders*,
 arXiv:2611.16299 (2026), constructs new sets of MOLS, found by GPT-6 Astra, improving the best known
-lower bounds on `N(n)` for 33 orders. The statements below are the 14 orders below 100.
+lower bounds on `N(n)` for 33 orders. The statements below are all 33, in the order of Table 1 of
+the paper.
 -/
 
 @[expose] public section
@@ -144,6 +145,82 @@ theorem le_maxMOLS_96 : 11 ≤ Erdos724.maxMOLS 96 := by
 
 /-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 98. -/
 theorem le_maxMOLS_98 : 7 ≤ Erdos724.maxMOLS 98 := by
+  sorry
+
+/-- **Rosin (2026).** There are 14 mutually orthogonal Latin squares of order 144. -/
+theorem le_maxMOLS_144 : 14 ≤ Erdos724.maxMOLS 144 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 162. -/
+theorem le_maxMOLS_162 : 9 ≤ Erdos724.maxMOLS 162 := by
+  sorry
+
+/-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 175. -/
+theorem le_maxMOLS_175 : 7 ≤ Erdos724.maxMOLS 175 := by
+  sorry
+
+/-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 183. -/
+theorem le_maxMOLS_183 : 7 ≤ Erdos724.maxMOLS 183 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 192. -/
+theorem le_maxMOLS_192 : 9 ≤ Erdos724.maxMOLS 192 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 207. -/
+theorem le_maxMOLS_207 : 9 ≤ Erdos724.maxMOLS 207 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 225. -/
+theorem le_maxMOLS_225 : 9 ≤ Erdos724.maxMOLS 225 := by
+  sorry
+
+/-- **Rosin (2026).** There are 17 mutually orthogonal Latin squares of order 288. -/
+theorem le_maxMOLS_288 : 17 ≤ Erdos724.maxMOLS 288 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 324. -/
+theorem le_maxMOLS_324 : 11 ≤ Erdos724.maxMOLS 324 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 328. -/
+theorem le_maxMOLS_328 : 9 ≤ Erdos724.maxMOLS 328 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 335. -/
+theorem le_maxMOLS_335 : 9 ≤ Erdos724.maxMOLS 335 := by
+  sorry
+
+/-- **Rosin (2026).** There are 12 mutually orthogonal Latin squares of order 427. -/
+theorem le_maxMOLS_427 : 12 ≤ Erdos724.maxMOLS 427 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 430. -/
+theorem le_maxMOLS_430 : 11 ≤ Erdos724.maxMOLS 430 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 442. -/
+theorem le_maxMOLS_442 : 11 ≤ Erdos724.maxMOLS 442 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 456. -/
+theorem le_maxMOLS_456 : 11 ≤ Erdos724.maxMOLS 456 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 469. -/
+theorem le_maxMOLS_469 : 11 ≤ Erdos724.maxMOLS 469 := by
+  sorry
+
+/-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 482. -/
+theorem le_maxMOLS_482 : 7 ≤ Erdos724.maxMOLS 482 := by
+  sorry
+
+/-- **Rosin (2026).** There are 9 mutually orthogonal Latin squares of order 486. -/
+theorem le_maxMOLS_486 : 9 ≤ Erdos724.maxMOLS 486 := by
+  sorry
+
+/-- **Rosin (2026).** There are 11 mutually orthogonal Latin squares of order 494. -/
+theorem le_maxMOLS_494 : 11 ≤ Erdos724.maxMOLS 494 := by
   sorry
 
 end MolsBounds

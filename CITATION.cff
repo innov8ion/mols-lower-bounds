@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it as below."
-title: "Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares (Orders Below 100)"
+title: "Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares at 33 Orders"
 type: software
 authors:
   - family-names: "Goldstick"
@@ -9,8 +9,8 @@ authors:
 doi: "10.5281/zenodo.24619948"
 repository-code: "https://github.com/innov8ion/mols-lower-bounds"
 license: Apache-2.0
-version: "1.0.0"
-date-released: "2026-11-27"
+version: "1.1.0"
+date-released: "2026-11-28"
 keywords:
   - "Lean 4"
   - "formal verification"

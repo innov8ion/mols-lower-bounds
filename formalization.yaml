@@ -2,18 +2,23 @@
 version: "v0.4"
 
 project:
-  name: "Rosin's new lower bounds for mutually orthogonal Latin squares, for orders below 100"
+  name: "Rosin's new lower bounds for mutually orthogonal Latin squares at 33 orders"
   description: >-
-    A Lean 4 proof of the 14 new lower bounds on N(n), the maximum number of mutually orthogonal
-    Latin squares (MOLS) of order n, that Rosin (arXiv:2611.16299) gives for orders below 100:
-    N(22) ≥ 4, N(45) ≥ 7, N(50) ≥ 7, N(54) ≥ 9, N(60) ≥ 6, N(72) ≥ 8, N(74) ≥ 6, N(78) ≥ 7,
-    N(80) ≥ 10, N(85) ≥ 7, N(90) ≥ 8, N(92) ≥ 7, N(96) ≥ 11 and N(98) ≥ 7. Each improves the 2024
-    compilation of Miller, Abel, Valkov and Fraser. The constructions were found by GPT-6 Astra and
-    published as explicit squares. The Lean kernel re-checks every square and every pair: each
-    condition (rows, columns, orthogonality) is that a map from the n² cells to n² keys is
-    injective, which a general pigeonhole lemma reduces to a full n²-bit mask. N(n) is
-    formal-conjectures' Erdos724.maxMOLS, whose definitions are copied verbatim. N(22) ≥ 4 completes,
-    with earlier results, N(n) ≥ 4 for all n > 10; that consequence is not formalized here.
+    A Lean 4 proof of all 33 new lower bounds on N(n), the maximum number of mutually orthogonal
+    Latin squares (MOLS) of order n, in Rosin (arXiv:2611.16299, Theorem 2.1 and Table 1): N(22) ≥
+    4, N(45) ≥ 7, N(50) ≥ 7, N(54) ≥ 9, N(60) ≥ 6, N(72) ≥ 8, N(74) ≥ 6, N(78) ≥ 7, N(80) ≥ 10,
+    N(85) ≥ 7, N(90) ≥ 8, N(92) ≥ 7, N(96) ≥ 11, N(98) ≥ 7, N(144) ≥ 14, N(162) ≥ 9, N(175) ≥ 7,
+    N(183) ≥ 7, N(192) ≥ 9, N(207) ≥ 9, N(225) ≥ 9, N(288) ≥ 17, N(324) ≥ 11, N(328) ≥ 9, N(335) ≥
+    9, N(427) ≥ 12, N(430) ≥ 11, N(442) ≥ 11, N(456) ≥ 11, N(469) ≥ 11, N(482) ≥ 7, N(486) ≥ 9 and
+    N(494) ≥ 11. Each improves the 2024 compilation of Miller, Abel, Valkov and Fraser. The
+    constructions were found by GPT-6 Astra and published as explicit squares. The Lean kernel
+    re-checks every square and every pair. Rows and columns are checked with bit masks and the
+    pigeonhole principle. For orthogonality of A and B the checker builds, for each row, the row
+    that has the entry of B at the position given by the entry of A, proves that construction
+    correct, and checks that these rows have distinct entries in every column. N(n) is
+    formal-conjectures' Erdos724.maxMOLS, whose definitions are copied verbatim. N(22) ≥ 4
+    completes, with earlier results, N(n) ≥ 4 for all n > 10; that consequence is not formalized
+    here.
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -33,10 +38,9 @@ sources:
     location: "https://arxiv.org/abs/2611.16299"
     relationship: "formalizes"
     note: >-
-      The 14 bounds of Table 1 with n < 120 (all of them are below 100), verified from the explicit
-      squares in https://github.com/Constructive-Codes/MOLS at commit 8fd0ea0f (MIT). The paper
-      reports that GPT-6 Astra found the constructions and that the author verified each set with
-      Python code. The 19 bounds for 120 ≤ n < 500 are not included.
+      All 33 bounds of Theorem 2.1 and Table 1, verified from the explicit squares in
+      https://github.com/Constructive-Codes/MOLS at commit 8fd0ea0f (MIT). The paper reports that
+      GPT-6 Astra found the constructions and that the author verified each set with Python code.
     license: "MIT (data)"
     author_endorsement: "not-contacted"
   - title: "Implementing the MOLS table for n up to 500"
@@ -75,9 +79,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Proves k ≤ Erdos724.maxMOLS n for the 14 pairs (n, k) above. Nothing is claimed for the 19
-    orders 120 ≤ n < 500 in Rosin's table, or for the corollary N(n) ≥ 4 for all n > 10, which also
-    needs earlier results for every other order.
+    Proves k ≤ Erdos724.maxMOLS n for the 33 pairs (n, k) above, which are all of Rosin's Table 1.
+    Nothing is claimed for the corollary N(n) ≥ 4 for all n > 10, which also needs earlier results
+    for every other order.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -85,14 +89,14 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["Claude Opus 5.5"]
+      models: ["Claude Opus 5.5", "Claude Fable 5.2"]
       framework: "Claude Code"
       tool_setup: >-
         The agent wrote the checker and its soundness proof, the Python generator that packs
-        Rosin's squares into Lean, and the statements, compiling locally and iterating on errors
-        and on kernel memory use.
+        Rosin's squares into Lean, and the statements, compiling locally and iterating on errors.
+        It profiled the kernel's evaluation and rewrote the checker twice to cut time and memory.
       cost:
-        wall_time: "a few hours"
+        wall_time: "about one day"
         spend_usd: "subscription-based"
         hardware: "local machine (Apple M4, 10 cores, 32 GB)"
       prompting_notes: >-
@@ -107,15 +111,16 @@ automation:
 fidelity:
   divergences: >-
     None known. The statements use formal-conjectures' maxMOLS, which is N(n) except that it gives
-    1 for n ≤ 1 where OEIS A001438 uses ∞; all orders here are at least 22.
+    1 for n ≤ 1 where OEIS A001438 uses ∞; all 33 orders here are at least 22.
 
 review:
   status: "self-assessed"
   reviewers:
     - "none"
   notes: >-
-    No independent human review yet. The bounds match Table 1 of arXiv:2611.16299, and a
-    tampering test (two entries swapped) is rejected by the kernel.
+    No independent human review yet. The 33 bounds match Table 1 of arXiv:2611.16299, the 19
+    compressed data files match the git blob hashes of the source repository, and a tampering test
+    (two entries swapped) is rejected by the kernel.
 
 alignment:
   namespace: "MolsBounds"
@@ -134,6 +139,25 @@ alignment:
     - {source: "arXiv:2611.16299, Table 1, n = 92", lean: "MolsBounds.le_maxMOLS_92", module: "MolsBounds.Data.N092", status: "proved", note: "7 MOLS; previously 6."}
     - {source: "arXiv:2611.16299, Table 1, n = 96", lean: "MolsBounds.le_maxMOLS_96", module: "MolsBounds.Data.N096", status: "proved", note: "11 MOLS; previously 10."}
     - {source: "arXiv:2611.16299, Table 1, n = 98", lean: "MolsBounds.le_maxMOLS_98", module: "MolsBounds.Data.N098", status: "proved", note: "7 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 144", lean: "MolsBounds.le_maxMOLS_144", module: "MolsBounds.Data.N144", status: "proved", note: "14 MOLS; previously 10."}
+    - {source: "arXiv:2611.16299, Table 1, n = 162", lean: "MolsBounds.le_maxMOLS_162", module: "MolsBounds.Data.N162", status: "proved", note: "9 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 175", lean: "MolsBounds.le_maxMOLS_175", module: "MolsBounds.Data.N175", status: "proved", note: "7 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 183", lean: "MolsBounds.le_maxMOLS_183", module: "MolsBounds.Data.N183", status: "proved", note: "7 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 192", lean: "MolsBounds.le_maxMOLS_192", module: "MolsBounds.Data.N192", status: "proved", note: "9 MOLS; previously 7."}
+    - {source: "arXiv:2611.16299, Table 1, n = 207", lean: "MolsBounds.le_maxMOLS_207", module: "MolsBounds.Data.N207", status: "proved", note: "9 MOLS; previously 8."}
+    - {source: "arXiv:2611.16299, Table 1, n = 225", lean: "MolsBounds.le_maxMOLS_225", module: "MolsBounds.Data.N225", status: "proved", note: "9 MOLS; previously 8."}
+    - {source: "arXiv:2611.16299, Table 1, n = 288", lean: "MolsBounds.le_maxMOLS_288", module: "MolsBounds.Data.N288", status: "proved", note: "17 MOLS; previously 15."}
+    - {source: "arXiv:2611.16299, Table 1, n = 324", lean: "MolsBounds.le_maxMOLS_324", module: "MolsBounds.Data.N324", status: "proved", note: "11 MOLS; previously 8."}
+    - {source: "arXiv:2611.16299, Table 1, n = 328", lean: "MolsBounds.le_maxMOLS_328", module: "MolsBounds.Data.N328", status: "proved", note: "9 MOLS; previously 7."}
+    - {source: "arXiv:2611.16299, Table 1, n = 335", lean: "MolsBounds.le_maxMOLS_335", module: "MolsBounds.Data.N335", status: "proved", note: "9 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 427", lean: "MolsBounds.le_maxMOLS_427", module: "MolsBounds.Data.N427", status: "proved", note: "12 MOLS; previously 7."}
+    - {source: "arXiv:2611.16299, Table 1, n = 430", lean: "MolsBounds.le_maxMOLS_430", module: "MolsBounds.Data.N430", status: "proved", note: "11 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 442", lean: "MolsBounds.le_maxMOLS_442", module: "MolsBounds.Data.N442", status: "proved", note: "11 MOLS; previously 7."}
+    - {source: "arXiv:2611.16299, Table 1, n = 456", lean: "MolsBounds.le_maxMOLS_456", module: "MolsBounds.Data.N456", status: "proved", note: "11 MOLS; previously 7."}
+    - {source: "arXiv:2611.16299, Table 1, n = 469", lean: "MolsBounds.le_maxMOLS_469", module: "MolsBounds.Data.N469", status: "proved", note: "11 MOLS; previously 8."}
+    - {source: "arXiv:2611.16299, Table 1, n = 482", lean: "MolsBounds.le_maxMOLS_482", module: "MolsBounds.Data.N482", status: "proved", note: "7 MOLS; previously 6."}
+    - {source: "arXiv:2611.16299, Table 1, n = 486", lean: "MolsBounds.le_maxMOLS_486", module: "MolsBounds.Data.N486", status: "proved", note: "9 MOLS; previously 8."}
+    - {source: "arXiv:2611.16299, Table 1, n = 494", lean: "MolsBounds.le_maxMOLS_494", module: "MolsBounds.Data.N494", status: "proved", note: "11 MOLS; previously 6."}
 
 acknowledgements: >-
   Christopher D. Rosin for the constructions and for publishing them as data; the formal-conjectures
