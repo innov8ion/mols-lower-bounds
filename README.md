@@ -63,6 +63,10 @@ lake build                       # about 15 minutes, up to 4 GB per module
 
 To regenerate the data modules: `python3 gen/emit.py data/rosin2026 MolsBounds/Data $(ls data/rosin2026/mols_*.txt | xargs -n1 basename)`.
 
+## How to cite
+
+Goldstick, D. I. (2026). *Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares (Orders Below 100)*. Zenodo. https://doi.org/10.5281/zenodo.24619948 (all versions; v1.0.0 is https://doi.org/10.5281/zenodo.24619949). See also [`CITATION.cff`](CITATION.cff).
+
 ## Credits and AI use
 
 - **Constructions:** Christopher D. Rosin (arXiv:2611.16299), found with GPT-6 Astra; data at [Constructive-Codes/MOLS](https://github.com/Constructive-Codes/MOLS).
