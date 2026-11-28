@@ -74,7 +74,7 @@ To regenerate the data modules: `python3 gen/emit.py data/rosin2026 MolsBounds/D
 
 ## How to cite
 
-Goldstick, D. I. (2026). *Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares at 33 Orders*. Zenodo. https://doi.org/10.5281/zenodo.24619948 (all versions; v1.0.0 is https://doi.org/10.5281/zenodo.24619949). See also [`CITATION.cff`](CITATION.cff).
+Goldstick, D. I. (2026). *Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares at 33 Orders*. Zenodo. https://doi.org/10.5281/zenodo.24619948 (all versions; v1.1.0 is https://doi.org/10.5281/zenodo.24637743, and v1.0.0, with the 14 orders below 100 only, is https://doi.org/10.5281/zenodo.24619949). See also [`CITATION.cff`](CITATION.cff).
 
 ## Credits and AI use
 
