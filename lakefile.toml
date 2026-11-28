@@ -1,5 +1,5 @@
 name = "molsbounds"
-defaultTargets = ["MolsBounds"]
+defaultTargets = ["MolsBounds", "Challenge", "Solution"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,3 +11,11 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "MolsBounds"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

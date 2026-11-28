@@ -60,7 +60,7 @@ for name in files:
                 facts.append(f"mols{tag}_orth_{i}_{j}")
         f.write(f"theorem mols{tag}_ok : molsOK {n} mols{tag} = true := by\n"
                 f"  simp only [molsOK, pairsOK, mols{tag}, List.all_cons, List.all_nil, Bool.and_true,\n"
-                f"    Bool.true_and, " + ", ".join(facts) + "]\n\n")
+                f"    " + ", ".join(facts) + "]\n\n")
         f.write(f"/-- **Rosin (2026).** There are {m} mutually orthogonal Latin squares of order {n}. -/\n")
         f.write(f"theorem le_maxMOLS_{n} : {m} ≤ Erdos724.maxMOLS {n} :=\n"
                 f"  le_maxMOLS {n} (by norm_num) mols{tag} mols{tag}_ok\n\n")

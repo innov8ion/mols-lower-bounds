@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MolsBounds.le_maxMOLS_22",
+    "MolsBounds.le_maxMOLS_45",
+    "MolsBounds.le_maxMOLS_50",
+    "MolsBounds.le_maxMOLS_54",
+    "MolsBounds.le_maxMOLS_60",
+    "MolsBounds.le_maxMOLS_72",
+    "MolsBounds.le_maxMOLS_74",
+    "MolsBounds.le_maxMOLS_78",
+    "MolsBounds.le_maxMOLS_80",
+    "MolsBounds.le_maxMOLS_85",
+    "MolsBounds.le_maxMOLS_90",
+    "MolsBounds.le_maxMOLS_92",
+    "MolsBounds.le_maxMOLS_96",
+    "MolsBounds.le_maxMOLS_98"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

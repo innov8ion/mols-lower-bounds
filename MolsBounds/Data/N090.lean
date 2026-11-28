@@ -142,7 +142,7 @@ theorem mols090_orth_6_7 : orthOK 90 mols090_6 mols090_7 = true := by
 
 theorem mols090_ok : molsOK 90 mols090 = true := by
   simp only [molsOK, pairsOK, mols090, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols090_lat_0, mols090_lat_1, mols090_lat_2, mols090_lat_3, mols090_lat_4, mols090_lat_5, mols090_lat_6, mols090_lat_7, mols090_orth_0_1, mols090_orth_0_2, mols090_orth_0_3, mols090_orth_0_4, mols090_orth_0_5, mols090_orth_0_6, mols090_orth_0_7, mols090_orth_1_2, mols090_orth_1_3, mols090_orth_1_4, mols090_orth_1_5, mols090_orth_1_6, mols090_orth_1_7, mols090_orth_2_3, mols090_orth_2_4, mols090_orth_2_5, mols090_orth_2_6, mols090_orth_2_7, mols090_orth_3_4, mols090_orth_3_5, mols090_orth_3_6, mols090_orth_3_7, mols090_orth_4_5, mols090_orth_4_6, mols090_orth_4_7, mols090_orth_5_6, mols090_orth_5_7, mols090_orth_6_7]
+    mols090_lat_0, mols090_lat_1, mols090_lat_2, mols090_lat_3, mols090_lat_4, mols090_lat_5, mols090_lat_6, mols090_lat_7, mols090_orth_0_1, mols090_orth_0_2, mols090_orth_0_3, mols090_orth_0_4, mols090_orth_0_5, mols090_orth_0_6, mols090_orth_0_7, mols090_orth_1_2, mols090_orth_1_3, mols090_orth_1_4, mols090_orth_1_5, mols090_orth_1_6, mols090_orth_1_7, mols090_orth_2_3, mols090_orth_2_4, mols090_orth_2_5, mols090_orth_2_6, mols090_orth_2_7, mols090_orth_3_4, mols090_orth_3_5, mols090_orth_3_6, mols090_orth_3_7, mols090_orth_4_5, mols090_orth_4_6, mols090_orth_4_7, mols090_orth_5_6, mols090_orth_5_7, mols090_orth_6_7]
 
 /-- **Rosin (2026).** There are 8 mutually orthogonal Latin squares of order 90. -/
 theorem le_maxMOLS_90 : 8 ≤ Erdos724.maxMOLS 90 :=

@@ -142,7 +142,7 @@ theorem mols072_orth_6_7 : orthOK 72 mols072_6 mols072_7 = true := by
 
 theorem mols072_ok : molsOK 72 mols072 = true := by
   simp only [molsOK, pairsOK, mols072, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols072_lat_0, mols072_lat_1, mols072_lat_2, mols072_lat_3, mols072_lat_4, mols072_lat_5, mols072_lat_6, mols072_lat_7, mols072_orth_0_1, mols072_orth_0_2, mols072_orth_0_3, mols072_orth_0_4, mols072_orth_0_5, mols072_orth_0_6, mols072_orth_0_7, mols072_orth_1_2, mols072_orth_1_3, mols072_orth_1_4, mols072_orth_1_5, mols072_orth_1_6, mols072_orth_1_7, mols072_orth_2_3, mols072_orth_2_4, mols072_orth_2_5, mols072_orth_2_6, mols072_orth_2_7, mols072_orth_3_4, mols072_orth_3_5, mols072_orth_3_6, mols072_orth_3_7, mols072_orth_4_5, mols072_orth_4_6, mols072_orth_4_7, mols072_orth_5_6, mols072_orth_5_7, mols072_orth_6_7]
+    mols072_lat_0, mols072_lat_1, mols072_lat_2, mols072_lat_3, mols072_lat_4, mols072_lat_5, mols072_lat_6, mols072_lat_7, mols072_orth_0_1, mols072_orth_0_2, mols072_orth_0_3, mols072_orth_0_4, mols072_orth_0_5, mols072_orth_0_6, mols072_orth_0_7, mols072_orth_1_2, mols072_orth_1_3, mols072_orth_1_4, mols072_orth_1_5, mols072_orth_1_6, mols072_orth_1_7, mols072_orth_2_3, mols072_orth_2_4, mols072_orth_2_5, mols072_orth_2_6, mols072_orth_2_7, mols072_orth_3_4, mols072_orth_3_5, mols072_orth_3_6, mols072_orth_3_7, mols072_orth_4_5, mols072_orth_4_6, mols072_orth_4_7, mols072_orth_5_6, mols072_orth_5_7, mols072_orth_6_7]
 
 /-- **Rosin (2026).** There are 8 mutually orthogonal Latin squares of order 72. -/
 theorem le_maxMOLS_72 : 8 ≤ Erdos724.maxMOLS 72 :=

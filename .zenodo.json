@@ -1,0 +1,56 @@
+{
+  "upload_type": "software",
+  "title": "Lean 4 Verification of Rosin's New Lower Bounds for Mutually Orthogonal Latin Squares (Orders Below 100)",
+  "publication_date": "2026-11-27",
+  "creators": [
+    {
+      "name": "Goldstick, David I.",
+      "orcid": "0009-0000-3722-2887"
+    }
+  ],
+  "description": "<p>A machine-checked Lean 4 proof of the 14 new lower bounds on N(n), the maximum number of mutually orthogonal Latin squares of order n, that Rosin gives for orders below 100 (<a href=\"https://arxiv.org/abs/2611.16299\">arXiv:2611.16299</a>): N(22) ≥ 4, N(45) ≥ 7, N(50) ≥ 7, N(54) ≥ 9, N(60) ≥ 6, N(72) ≥ 8, N(74) ≥ 6, N(78) ≥ 7, N(80) ≥ 10, N(85) ≥ 7, N(90) ≥ 8, N(92) ≥ 7, N(96) ≥ 11 and N(98) ≥ 7.</p><p><strong>What is new.</strong> The constructions are Rosin's, found by GPT-6 Astra and verified by the author with Python code. This is an independent formal verification: the Lean kernel re-checks every explicit square and every pair. N(n) is formal-conjectures' Erdos724.maxMOLS. N(22) ≥ 4 completes N(n) ≥ 4 for all n > 10 together with earlier results; that corollary, and Rosin's 19 bounds for 120 ≤ n &lt; 500, are not formalized here.</p><p><strong>Verification.</strong> Builds with Lean v4.36.0 and Mathlib fc4f59e, with no sorry, no native_decide and only the standard axioms propext, Classical.choice and Quot.sound. A bit-mask checker with a pigeonhole soundness proof reduces each condition to a full n²-bit mask.</p><p><strong>Credit and AI use.</strong> The constructions are Christopher D. Rosin's (with GPT-6 Astra); the definitions are formal-conjectures'. This formalization was produced with Claude (Anthropic) in Claude Code, using the model Claude Opus 5.5, under the direction of David I. Goldstick, who is responsible for this record. Rosin's data is included under its MIT licence.</p>",
+  "keywords": [
+    "Lean 4",
+    "formal verification",
+    "mutually orthogonal Latin squares",
+    "MOLS",
+    "Latin squares",
+    "combinatorial designs",
+    "Mathlib"
+  ],
+  "license": "apache-2.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "relation": "cites",
+      "identifier": "arXiv:2611.16299",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "relation": "cites",
+      "identifier": "10.3390/sym16121678",
+      "resource_type": "publication-article"
+    },
+    {
+      "relation": "requires",
+      "identifier": "https://github.com/Constructive-Codes/MOLS",
+      "resource_type": "dataset"
+    },
+    {
+      "relation": "requires",
+      "identifier": "https://github.com/google-deepmind/formal-conjectures",
+      "resource_type": "software"
+    },
+    {
+      "relation": "requires",
+      "identifier": "https://github.com/leanprover-community/mathlib4",
+      "resource_type": "software"
+    }
+  ],
+  "references": [
+    "Rosin, C. D. (2026). Improved Lower Bounds for Mutually Orthogonal Latin Squares (MOLS) at 33 Orders. arXiv:2611.16299. https://arxiv.org/abs/2611.16299",
+    "Miller, A., Abel, R. J. R., Valkov, I. and Fraser, D. (2024). Implementing the MOLS table for n up to 500. Symmetry 16, 1678. https://doi.org/10.3390/sym16121678",
+    "Abel, R. J. R., Colbourn, C. J. and Dinitz, J. H. (2007). Mutually orthogonal Latin squares (MOLS). In Colbourn, C. J. and Dinitz, J. H. (eds.), Handbook of Combinatorial Designs, 2nd ed., Chapman & Hall/CRC, 160–193.",
+    "The mathlib Community (2020). The Lean mathematical library. In Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), 367–381. https://doi.org/10.1145/3372885.3373824"
+  ]
+}

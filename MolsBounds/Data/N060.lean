@@ -93,7 +93,7 @@ theorem mols060_orth_4_5 : orthOK 60 mols060_4 mols060_5 = true := by
 
 theorem mols060_ok : molsOK 60 mols060 = true := by
   simp only [molsOK, pairsOK, mols060, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols060_lat_0, mols060_lat_1, mols060_lat_2, mols060_lat_3, mols060_lat_4, mols060_lat_5, mols060_orth_0_1, mols060_orth_0_2, mols060_orth_0_3, mols060_orth_0_4, mols060_orth_0_5, mols060_orth_1_2, mols060_orth_1_3, mols060_orth_1_4, mols060_orth_1_5, mols060_orth_2_3, mols060_orth_2_4, mols060_orth_2_5, mols060_orth_3_4, mols060_orth_3_5, mols060_orth_4_5]
+    mols060_lat_0, mols060_lat_1, mols060_lat_2, mols060_lat_3, mols060_lat_4, mols060_lat_5, mols060_orth_0_1, mols060_orth_0_2, mols060_orth_0_3, mols060_orth_0_4, mols060_orth_0_5, mols060_orth_1_2, mols060_orth_1_3, mols060_orth_1_4, mols060_orth_1_5, mols060_orth_2_3, mols060_orth_2_4, mols060_orth_2_5, mols060_orth_3_4, mols060_orth_3_5, mols060_orth_4_5]
 
 /-- **Rosin (2026).** There are 6 mutually orthogonal Latin squares of order 60. -/
 theorem le_maxMOLS_60 : 6 ≤ Erdos724.maxMOLS 60 :=

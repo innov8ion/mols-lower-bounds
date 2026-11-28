@@ -56,7 +56,7 @@ theorem mols022_orth_2_3 : orthOK 22 mols022_2 mols022_3 = true := by
 
 theorem mols022_ok : molsOK 22 mols022 = true := by
   simp only [molsOK, pairsOK, mols022, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols022_lat_0, mols022_lat_1, mols022_lat_2, mols022_lat_3, mols022_orth_0_1, mols022_orth_0_2, mols022_orth_0_3, mols022_orth_1_2, mols022_orth_1_3, mols022_orth_2_3]
+    mols022_lat_0, mols022_lat_1, mols022_lat_2, mols022_lat_3, mols022_orth_0_1, mols022_orth_0_2, mols022_orth_0_3, mols022_orth_1_2, mols022_orth_1_3, mols022_orth_2_3]
 
 /-- **Rosin (2026).** There are 4 mutually orthogonal Latin squares of order 22. -/
 theorem le_maxMOLS_22 : 4 ≤ Erdos724.maxMOLS 22 :=

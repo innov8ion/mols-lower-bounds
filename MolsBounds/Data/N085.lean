@@ -116,7 +116,7 @@ theorem mols085_orth_5_6 : orthOK 85 mols085_5 mols085_6 = true := by
 
 theorem mols085_ok : molsOK 85 mols085 = true := by
   simp only [molsOK, pairsOK, mols085, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols085_lat_0, mols085_lat_1, mols085_lat_2, mols085_lat_3, mols085_lat_4, mols085_lat_5, mols085_lat_6, mols085_orth_0_1, mols085_orth_0_2, mols085_orth_0_3, mols085_orth_0_4, mols085_orth_0_5, mols085_orth_0_6, mols085_orth_1_2, mols085_orth_1_3, mols085_orth_1_4, mols085_orth_1_5, mols085_orth_1_6, mols085_orth_2_3, mols085_orth_2_4, mols085_orth_2_5, mols085_orth_2_6, mols085_orth_3_4, mols085_orth_3_5, mols085_orth_3_6, mols085_orth_4_5, mols085_orth_4_6, mols085_orth_5_6]
+    mols085_lat_0, mols085_lat_1, mols085_lat_2, mols085_lat_3, mols085_lat_4, mols085_lat_5, mols085_lat_6, mols085_orth_0_1, mols085_orth_0_2, mols085_orth_0_3, mols085_orth_0_4, mols085_orth_0_5, mols085_orth_0_6, mols085_orth_1_2, mols085_orth_1_3, mols085_orth_1_4, mols085_orth_1_5, mols085_orth_1_6, mols085_orth_2_3, mols085_orth_2_4, mols085_orth_2_5, mols085_orth_2_6, mols085_orth_3_4, mols085_orth_3_5, mols085_orth_3_6, mols085_orth_4_5, mols085_orth_4_6, mols085_orth_5_6]
 
 /-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 85. -/
 theorem le_maxMOLS_85 : 7 ≤ Erdos724.maxMOLS 85 :=

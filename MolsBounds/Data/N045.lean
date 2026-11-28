@@ -116,7 +116,7 @@ theorem mols045_orth_5_6 : orthOK 45 mols045_5 mols045_6 = true := by
 
 theorem mols045_ok : molsOK 45 mols045 = true := by
   simp only [molsOK, pairsOK, mols045, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols045_lat_0, mols045_lat_1, mols045_lat_2, mols045_lat_3, mols045_lat_4, mols045_lat_5, mols045_lat_6, mols045_orth_0_1, mols045_orth_0_2, mols045_orth_0_3, mols045_orth_0_4, mols045_orth_0_5, mols045_orth_0_6, mols045_orth_1_2, mols045_orth_1_3, mols045_orth_1_4, mols045_orth_1_5, mols045_orth_1_6, mols045_orth_2_3, mols045_orth_2_4, mols045_orth_2_5, mols045_orth_2_6, mols045_orth_3_4, mols045_orth_3_5, mols045_orth_3_6, mols045_orth_4_5, mols045_orth_4_6, mols045_orth_5_6]
+    mols045_lat_0, mols045_lat_1, mols045_lat_2, mols045_lat_3, mols045_lat_4, mols045_lat_5, mols045_lat_6, mols045_orth_0_1, mols045_orth_0_2, mols045_orth_0_3, mols045_orth_0_4, mols045_orth_0_5, mols045_orth_0_6, mols045_orth_1_2, mols045_orth_1_3, mols045_orth_1_4, mols045_orth_1_5, mols045_orth_1_6, mols045_orth_2_3, mols045_orth_2_4, mols045_orth_2_5, mols045_orth_2_6, mols045_orth_3_4, mols045_orth_3_5, mols045_orth_3_6, mols045_orth_4_5, mols045_orth_4_6, mols045_orth_5_6]
 
 /-- **Rosin (2026).** There are 7 mutually orthogonal Latin squares of order 45. -/
 theorem le_maxMOLS_45 : 7 ≤ Erdos724.maxMOLS 45 :=

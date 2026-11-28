@@ -93,7 +93,7 @@ theorem mols074_orth_4_5 : orthOK 74 mols074_4 mols074_5 = true := by
 
 theorem mols074_ok : molsOK 74 mols074 = true := by
   simp only [molsOK, pairsOK, mols074, List.all_cons, List.all_nil, Bool.and_true,
-    Bool.true_and, mols074_lat_0, mols074_lat_1, mols074_lat_2, mols074_lat_3, mols074_lat_4, mols074_lat_5, mols074_orth_0_1, mols074_orth_0_2, mols074_orth_0_3, mols074_orth_0_4, mols074_orth_0_5, mols074_orth_1_2, mols074_orth_1_3, mols074_orth_1_4, mols074_orth_1_5, mols074_orth_2_3, mols074_orth_2_4, mols074_orth_2_5, mols074_orth_3_4, mols074_orth_3_5, mols074_orth_4_5]
+    mols074_lat_0, mols074_lat_1, mols074_lat_2, mols074_lat_3, mols074_lat_4, mols074_lat_5, mols074_orth_0_1, mols074_orth_0_2, mols074_orth_0_3, mols074_orth_0_4, mols074_orth_0_5, mols074_orth_1_2, mols074_orth_1_3, mols074_orth_1_4, mols074_orth_1_5, mols074_orth_2_3, mols074_orth_2_4, mols074_orth_2_5, mols074_orth_3_4, mols074_orth_3_5, mols074_orth_4_5]
 
 /-- **Rosin (2026).** There are 6 mutually orthogonal Latin squares of order 74. -/
 theorem le_maxMOLS_74 : 6 ≤ Erdos724.maxMOLS 74 :=
