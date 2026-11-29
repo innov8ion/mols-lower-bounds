@@ -2,6 +2,8 @@
 
 A machine-checked Lean 4 proof of all 33 new lower bounds on **N(n)**, the maximum number of mutually orthogonal Latin squares (MOLS) of order n, that Christopher D. Rosin gives in [*Improved Lower Bounds for Mutually Orthogonal Latin Squares (MOLS) at 33 Orders*](https://arxiv.org/abs/2611.16299) (arXiv:2611.16299, 2026). This is the paper's Theorem 2.1.
 
+**Registered on Palomar** as [PALOMAR-2026-11-29-000033](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-29-000033&version=1): version 1 is release v1.1.0 (commit `abb3451`, all 33 bounds). It was registered after Palomar's mechanical verification with `lake comparator` and its automated review of the statements.
+
 | n | 2024 | New | | n | 2024 | New | | n | 2024 | New |
 |---:|---:|---:|---|---:|---:|---:|---|---:|---:|---:|
 | 22 | 3 | **4** | | 92 | 6 | **7** | | 324 | 8 | **11** |
